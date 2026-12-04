@@ -1,0 +1,82 @@
+version = 10300
+
+type = '2+1'
+full = true
+
+flags = 'NG ROT ORI TD TF PQM PQQ CD'
+
+data = 'setup'
+
+name = '25143 Itokawa'
+
+comment = '25143 Itokawa Binary Asteroid System'
+
+time_yr = 0
+
+ref = "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=2025143"
+
+angles = 'relative'
+
+objects = ['body 1', 'body 2', 'star']
+orbits = ['inner orbit', 'outer orbit']
+
+# inner orbit
+['inner orbit']
+name = 'Itokawa'
+an_km = 100
+en = 0.1
+inclination_deg = 86.0
+ascending_deg = 45
+periapsis_deg = 0
+angles = 'relative'
+mean_deg = 180
+
+# outer orbit
+['outer orbit']
+name = 'Itokawa-Sun'
+an_au = 1.32405
+en = 0.2801776
+inclination_deg = 1.6209
+ascending_deg = 69.0745
+periapsis_deg = 162.8409
+angles = 'relative'
+# anomaly_deg = 232.01
+mean_deg = 170.6539
+
+['body 1']
+name = 'Body'
+rho = 1.93
+dims_km = [0.2355, 0.1399, 0.1055]
+k = 1.0e-9 # guess
+Q = 100 # guess
+angles = 'relative'
+euler_deg = [0, 0, 0]
+P_yr = 0
+orientation_deg = [0, 0, 0]
+J = [0, 0, 1] # this enforces angles relative to J in z-direction (not omega)
+
+['body 2']
+name = 'Head'
+rho = 2.45
+dims_km = [0.09623, 0.1010, 0.07854]
+k = 1.0e-9 # guess
+Q = 100 # guess
+euler_deg = [0, 0, 0]
+P_yr = 0
+orientation_deg = [0, 0, 0]
+J = [0, 0, 1] # this enforces angles relative to J in z-direction (not omega)
+
+[star]
+name = 'Sun'
+euler_deg = [0.0, 7.25, 0.0]
+M_kg = 1.9885e30
+I = 0.070
+S_km = 696342.0
+k = 0.013
+Q = 1.0e5
+P_d = 25.05
+
+[vtk]
+spinscale = 1200
+jscale = 5.0e-27
+lengthscale=4.0e6

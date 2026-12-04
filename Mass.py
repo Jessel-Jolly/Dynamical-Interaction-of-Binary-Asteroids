@@ -27,6 +27,24 @@ def mass_ellipsoid(rx, ry, rz, rho):
     """
     return rho * ellipsoid_volume(rx, ry, rz)
 
+def hill_semimajor(m1,m2,M,ebinary,estar,astar):
+    """Finds the Hills semimajor axis for binary asteroid orbit.
+
+    Args:
+        m1 (float): Mass of first asteroid.
+        m2 (float): Mass of second asteroid.
+        M (float): Mass of star.
+        ebinary (float): Eccentrity or binary orbit.
+        estar (float): Eccentricity of orbit around star.
+        astar (float): Semi-major axis of orbit around star.
+
+    Returns:
+        ah (float): Hills Semi-major axis for binary orbit.
+    """
+    rh = astar*(1-estar)*((m1+m2)/(3*M))**(1/3)
+    ah = rh/(1+ebinary)
+    return ah
+
 if __name__ == "__main__":
     import matplotlib.pyplot as plt
     
@@ -37,9 +55,11 @@ if __name__ == "__main__":
     rho2 = 2450
     m1 = mass_ellipsoid(*e1[:3], rho1)
     m2 = mass_ellipsoid(*e2[:3], rho2)
+    ah = hill_semimajor(m1,m2,1.9885e30,0.1,0.2801776,1.32405*1.496e+11)
     print(f"Mass of Body: {m1:.2e} kg")
     print(f"Mass of Head: {m2:.2e} kg")
     print(f"Total Mass: {m1+m2:.2e} kg")
+    print(f"Hills Semi-Major Axis for e=0.1: {ah/1000:.2f} km")
 
     fig = plt.figure()
     ax = fig.add_subplot(111, projection='3d')
