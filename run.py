@@ -2,6 +2,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from multistar import multi as M
 
+
 def parameter_sweep(file, updates):
     """Sweeps multistar over given parameters.
 
@@ -18,7 +19,7 @@ def parameter_sweep(file, updates):
     return np.array(m)
 
 def run(m, time, verbose=False, updates=None):
-    """Runs multistar object over set time.
+    """Runs multistar objects over set time.
 
     Args:
         m (ndarray): Array of multistar objects.
@@ -39,8 +40,3 @@ if __name__ == "__main__":
         config.plot3(track=0, trail=3e6, nsphere=12)
         plt.title(str(updates[i]))
         plt.show()
-"""
-m = M("Itokawa.toml", update={"inner orbit.an_km": 5})
-m.rund(3e8)
-m.plot3(track=0, trail=3e6, nsphere=12)
-plt.show()"""

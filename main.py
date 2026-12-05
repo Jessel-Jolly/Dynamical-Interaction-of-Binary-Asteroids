@@ -1,6 +1,7 @@
 import numpy as np
-from run import *
+
 from Mass import *
+from run import *
 
 updates = []
 e1, e2= np.loadtxt("ellipsoids.csv", delimiter=",", skiprows=1)
@@ -19,4 +20,3 @@ for i, config in enumerate(m):
         config.plot3(track=0, trail=3e6, nsphere=12)
         print(f"Showing: {updates[i]}")
         plt.show()
-
