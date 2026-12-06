@@ -1,22 +1,20 @@
 import numpy as np
+from matplotlib import pyplot as plt
 
-from Mass import *
-from run import *
+from parallel import load_multi_objects, parallel
 
-updates = []
-e1, e2= np.loadtxt("ellipsoids.csv", delimiter=",", skiprows=1)
-rho1 = 1930
-rho2 = 2450
-m1 = mass_ellipsoid(*e1[:3], rho1)
-m2 = mass_ellipsoid(*e2[:3], rho2)
-ah = hill_semimajor(m1,m2,1.9885e30,0.1,0.2801776,1.32405*1.496e+11)/1000
 
-for a in np.append(np.arange(5,ah,2),ah):
-    updates.append({"inner orbit.an_km": a})
-updates = np.array(updates)
-m = parameter_sweep("Itokawa.toml", updates)
-run(m,3e9,verbose=True,updates=updates)
-for i, config in enumerate(m):
-        config.plot3(track=0, trail=3e6, nsphere=12)
-        print(f"Showing: {updates[i]}")
-        plt.show()
+if __name__ == "__main__":
+    distances = np.linspace(5,10,11)
+    eccentricities = np.linspace(0,0.9,19)
+    inclinations = np.linspace(68,88,21)
+    updates = np.array([{"inner orbit.an_km":d, "inner orbit.en":e, "inner orbit.inclination_deg":i} for i in inclinations for e in eccentricities for d in distances])
+    
+    M = parallel("Itokawa.toml", updates, 3e9, obj=False, nsave=100, savefile=True, folder="121_runs", timer=True,verbose=True)
+'''
+M, updates= load_multi_objects("121_runs", load_updates=True)
+for i, m in enumerate(M):
+    print(updates[i])
+    m.plot3(track=0,trail=3e7,nsphere=12)
+    plt.show()"""
+'''
