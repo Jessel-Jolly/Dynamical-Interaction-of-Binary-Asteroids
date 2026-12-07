@@ -1,21 +1,29 @@
+import contextlib
+import io
+
 import matplotlib.pyplot as plt
 import numpy as np
 from multistar import multi as M
 
 
-def parameter_sweep(file, updates):
+def parameter_sweep(file, updates,silent=False):
     """Sweeps multistar over given parameters.
 
     Args:
         file (string): Location of toml file
         updates (ndarray): Array of dictionaries of paramter changes.
+        silint (bool): If code will announce changes. Defaults is False
 
     Returns:
         m (ndarray): Array of multistar objects.
     """
     m = []
     for u in updates:
-        m.append(M(file, update=u, silent=True))
+        if silent:
+            with contextlib.redirect_stdout(io.StringIO()):
+                m.append(M(file, update=u, silent=True))
+        else:
+            m.append(M(file, update=u, silent=True))
     return np.array(m)
 
 def run(m, time, verbose=False, updates=None):

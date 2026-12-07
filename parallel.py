@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import time as T
 from multiprocessing import Pool
@@ -19,6 +21,7 @@ def run_multistar(args):
     Returns:
         i (int): Index in array
         m (multistar): Multistar object
+        runtime (float): Wall-clock time taken for this simulation in seconds
     """
     i, m, time, nsave, obj, savefile, folder, parameterfunc = args
     start = T.time()
@@ -36,7 +39,7 @@ def run_multistar(args):
         return i, m, runtime
     return i, None, runtime
 
-def run_parallel(M,time,nsave=1,obj=True,savefile=False,folder=None,parameterfunc=None,verbose=False):
+def run_parallel(M,time,nsave=1,obj=True,savefile=False,folder=None,parameterfunc=None,verbose=False,indices=None):
     """Runs simulation in parallel for multistar objects in array
 
     Args:
@@ -48,13 +51,19 @@ def run_parallel(M,time,nsave=1,obj=True,savefile=False,folder=None,parameterfun
         folder (str, optional): Folder to save objects as files to. Defaults to None.
         parameterfunc (function, optional): Function to run on multistar object to get impact parameters. Defaults to None.
         verbose (bool, optional): If progress is printed as each simulation finishes. Defaults to False.
-    
+        indices (list, optional): Index of each object in M, used for file names and parameterfunc.
+            Defaults to 0, 1, 2, ... (the position in M).
+
     Returns:
         M (ndarray): Array of multistar objects after simulation.
     """
+    if indices is None:
+        indices = list(range(len(M)))
+    position = {idx: k for k, idx in enumerate(indices)}  # index -> position in M
+
     def task_generator():
-        for i, m in enumerate(M):
-            yield (i, m, time, nsave, obj, savefile, folder, parameterfunc)
+        for idx, m in zip(indices, M):
+            yield (idx, m, time, nsave, obj, savefile, folder, parameterfunc)
 
     total = len(M)
     start = T.time()
@@ -63,14 +72,14 @@ def run_parallel(M,time,nsave=1,obj=True,savefile=False,folder=None,parameterfun
             print(f"Running {total} simulation(s) on {pool._processes} process(es)...", flush=True)
         results = pool.imap_unordered(run_multistar, task_generator())
         for done, (i, result, runtime) in enumerate(results, start=1):
-            M[i] = result
+            M[position[i]] = result
             if verbose:
                 elapsed = T.time() - start
                 eta = elapsed / done * (total - done)
-                print(f"[{done}/{total}] ({100*done/total:5.1f}%) simulation {i} finished in {time_formated(runtime)} | Elapsed: {time_formated(elapsed)} | ETA: {time_formated(eta)}")
+                print(f"[{done}/{total}] ({100*done/total:5.1f}%) simulation {i} finished in {time_formated(runtime)} | Elapsed: {time_formated(elapsed)} | ETA: {time_formated(eta)}", flush=True)
     return M
 
-def parallel(file, updates, time, nsave=1, obj=True, savefile=False, folder=None, timer=False,parameterfunc=None,verbose=False,overwrite=False,iscontinuation=False):
+def parallel(file, updates, time, nsave=1, obj=True, savefile=False, folder=None, timer=False,parameterfunc=None,verbose=False,overwrite=False,iscontinuation=False,indices=None):
     """Creates and runs parallel simulations for array of multistar objects differing by updates.
 
     Args:
@@ -86,6 +95,8 @@ def parallel(file, updates, time, nsave=1, obj=True, savefile=False, folder=None
         verbose (bool, optional): If progress is printed as each simulation finishes. Defaults to False.
         overwrite (bool, optional): If existing files should be overwritten without asking. Defaults to False.
         iscontinuation (bool, optional): If simulation is a continuation of a previous run. Defaults to False.
+        indices (list, optional): Original index of each entry in updates. Only used for continuations,
+            so files are saved under their original index. Defaults to 0, 1, 2, ...
 
     Returns:
         M (ndarray): Array of multistar objects after simulation.
@@ -109,12 +120,45 @@ def parallel(file, updates, time, nsave=1, obj=True, savefile=False, folder=None
                 name = ("" if folder is None else folder + "/") + "inputs.json"
                 with open(name, "w") as f:
                     json.dump(inputs, f, indent=4, default=str)
-    M = parameter_sweep(file,updates)
-    M = run_parallel(M,time,nsave=nsave,obj=obj,savefile=savefile,folder=folder,verbose=verbose)
+    M = parameter_sweep(file,updates,silent=True)
+    M = run_parallel(M,time,nsave=nsave,obj=obj,savefile=savefile,folder=folder,parameterfunc=parameterfunc,verbose=verbose,indices=indices)
     if timer:
         end = T.time()
         print(f"Time taken: {time_formated(end - start)}")
     return M
+
+def parallel_continue(folder, parameterfunc=None):
+    """Continues an interrupted parallel run by running only the simulations that have no saved .xz file.
+
+    Args:
+        folder (str): Folder of the original run (containing updates.csv, inputs.json and the .xz files).
+        parameterfunc (function, optional): Function to run on multistar object to get impact parameters. Defaults to None
+
+    Returns:
+        M (ndarray): Multistar objects for the simulations that were run, in index order.
+    """
+    df = pd.read_csv(folder + "/updates.csv")
+    with open(folder + "/inputs.json") as f:
+        inputs = json.load(f)
+
+    existing = {int(p.stem) for p in Path(folder).glob("*.xz") if p.stem.isdigit()}
+    missing = [int(i) for i in df["index"] if int(i) not in existing]
+    if not missing:
+        print(f"All {len(df)} simulation(s) in {folder} are already saved. Nothing to run.")
+        return []
+    print(f"{len(existing)} of {len(df)} simulation(s) already saved. Running the remaining {len(missing)}: {missing}")
+
+    if inputs.pop("parameterfunc", None) is not None and parameterfunc is None:
+        print("Warning: the original run used a parameterfunc, but none was given to parallel_continue.")
+
+
+    rows = df.set_index("index").loc[missing].to_dict("records")
+    updates = [{k: v for k, v in row.items() if not pd.isna(v)} for row in rows]
+
+    file = inputs.pop("file")
+    time = inputs.pop("time")
+    return parallel(file, updates, time, savefile=True, folder=folder, parameterfunc=parameterfunc,
+                    iscontinuation=True, indices=missing, **inputs)
 
 def load_multi_objects(folder,load_updates=True):
     """Loads multistar objects and the csv with updates.
@@ -161,7 +205,7 @@ def time_formated(seconds):
 
 if __name__ == "__main__":
     updates = [{"inner orbit.an_km": 5},{"inner orbit.an_km": 6}]
-    M = parallel("Itokawa.toml", updates, 3e10, obj=True,nsave=2,savefile=True,folder="test_parallel",timer=True,verbose=True)
+    M = parallel("Itokawa.toml", updates, 3e10, obj=True,nsave=2,savefile=True,folder="test_parallel",timer=True,verbose=True,overwrite=True)
     M_read, updates_read = load_multi_objects("test_parallel")
     '''
     for i in range(len(updates)):
@@ -172,4 +216,3 @@ if __name__ == "__main__":
         M_read[i].plot3(track=0,trail=3e7,nsphere=12)
         plt.show()
         '''
-
