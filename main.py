@@ -1,7 +1,7 @@
 import numpy as np
 from matplotlib import pyplot as plt
 
-from parallel import load_multi_objects, parallel, parallel_continue
+from parallel import *
 
 
 if __name__ == "__main__":
@@ -10,8 +10,9 @@ if __name__ == "__main__":
     inclinations = np.linspace(68,88,21)
     updates = np.array([{"inner orbit.an_km":d, "inner orbit.en":e, "inner orbit.inclination_deg":i} for i in inclinations for e in eccentricities for d in distances])
     
-    #M = parallel("Itokawa.toml", updates, 3e9, obj=False, nsave=100, savefile=True, folder="121_runs", timer=True,verbose=True,overwrite=True)
-    M = parallel_continue('121_runs')
+    #M = parallel_continue('121_runs')
+    check_progress("121_runs")
+
 '''
 M, updates= load_multi_objects("121_runs", load_updates=True)
 for i, m in enumerate(M):
