@@ -20,6 +20,8 @@ angles = 'relative'
 objects = ['body 1', 'body 2', 'star']
 orbits = ['inner orbit', 'outer orbit']
 
+cutoff_km = [100,0]
+
 # inner orbit
 ['inner orbit']
 name = 'Itokawa'

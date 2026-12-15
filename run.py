@@ -1,6 +1,3 @@
-import contextlib
-import io
-
 import matplotlib.pyplot as plt
 import numpy as np
 from multistar import multi as M
@@ -19,11 +16,7 @@ def parameter_sweep(file, updates,silent=False):
     """
     m = []
     for u in updates:
-        if silent:
-            with contextlib.redirect_stdout(io.StringIO()):
-                m.append(M(file, update=u, silent=True))
-        else:
-            m.append(M(file, update=u, silent=True))
+        m.append(M(file, update=u, silent=silent))
     return np.array(m)
 
 def run(m, time, verbose=False, updates=None):
@@ -42,7 +35,7 @@ def run(m, time, verbose=False, updates=None):
 
 if __name__ == "__main__":
     updates = [{"inner orbit.an_km": 5},{"inner orbit.an_km": 6}]
-    m = parameter_sweep("Itokawa.toml", updates)
+    m = parameter_sweep("Itokawa.toml", updates, silent=True)
     run(m,3e10)
     for i, config in enumerate(m):
         config.plot3(track=0, trail=3e6, nsphere=12)

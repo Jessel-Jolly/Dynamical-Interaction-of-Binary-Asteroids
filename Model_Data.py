@@ -83,7 +83,12 @@ def plot_model(vert, face, step=1, elev=0, axim=0, shade=True, light=[0.5, -0.5,
         ax = fig.add_subplot(111, projection='3d')
 
     # Create a Poly3DCollection for the faces
-    ax.add_collection3d(get_model(vert, face, step=step, shade=shade, light=light, **kwargs))
+    a = get_model(vert, face, step=step, shade=shade, light=light, **kwargs)
+    a.set_edgecolor((0, 0, 0, 0))
+    a.set_edgecolor("k")
+    a.set_linewidths(0.07)
+    ax.add_collection3d(a)
+    #ax.add_collection3d(get_model(vert, face, step=step, shade=shade, light=light, **kwargs))
     
     # Set limits and labels
     ax.set_xlabel('X (km)')

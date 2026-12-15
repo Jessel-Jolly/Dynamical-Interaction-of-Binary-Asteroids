@@ -65,8 +65,9 @@ if __name__ == "__main__":
     fig = plt.figure()
     ax = fig.add_subplot(111, projection='3d')
     vert, face = load_data("Asteroid_Model/data/vertex/ver64q.tab")
-    plot_ellipsoid(*e1, ax=ax, show=False, color="b", alpha=0.6)
-    plot_ellipsoid(*e2, ax=ax, show=False, color="r", alpha=0.6)
-    plot_model(vert, face, step=1, elev=30, axim=-70, shade=False, ax=ax, show=False, alpha=0.3)
-    plt.savefig("ellipsoids.png")
+    plot_ellipsoid(*e1, ax=ax, show=False, color="b", alpha=0.8)
+    plot_ellipsoid(*e2, ax=ax, show=False, color="r", alpha=0.8)
+    plot_model(vert, face, step=1, elev=18, axim=-75, shade=False, ax=ax, show=False, alpha=0.45)
+    
+    plt.savefig("ellipsoids.pdf",dpi=300, bbox_inches="tight",pad_inches=0.2)
     plt.show()
