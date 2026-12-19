@@ -3,7 +3,7 @@
     "time": 30000000000.0,
     "nsave": 2,
     "obj": true,
-    "parameterfunc": "<function parameteroutput at 0x112d2b480>",
+    "parameterfunc": null,
     "timer": true,
     "verbose": true,
     "compact": false

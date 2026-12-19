@@ -444,6 +444,31 @@ def time_formated(seconds):
         return f"{seconds/60:.2f}m"
     else:
         return f"{seconds/3600:.2f}h"
+
+def evaluate_parameterfunc(folder, parameterfunc, overwrite=False):
+    """Evaluates parameterfunc and outputs it for all simulated multistar objects in a folder
+
+    Args:
+        folder (str): Folder containing multistar objects.
+        parameterfunc (func): Function to evaluate for each multistar object.
+        overwrite (bool, optional): Whether to overwrite existing results. Defaults to False.
+    """
+    
+    M = load_multi_objects(folder, load_updates=False)
+
+    path = Path(parameters_jsonl_path(folder))
+    if path.exists() and not overwrite:
+        raise FileExistsError(f"{str(path)} exists, set overwrite = True")
+    with open(path, "w", encoding="utf-8") as f:
+        for i, m in enumerate(M):
+            if m is not None:
+                output = {'index': i}
+                output.update(flatten_output(parameterfunc(m)))
+                f.write(json.dumps(output)+"\n")
+            
+            
+        
+            
  
 if __name__ == "__main__":
     updates = [{"inner orbit.an_km": 5},{"inner orbit.an_km": 6}]

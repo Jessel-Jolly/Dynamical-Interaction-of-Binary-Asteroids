@@ -13,7 +13,10 @@ if __name__ == "__main__":
     inclinations = np.linspace(68,88,21)
     updates = np.array([{"inner orbit.an_km":d, "inner orbit.en":e, "inner orbit.inclination_deg":i} for i in inclinations for e in eccentricities for d in distances])
     '''
-    #M = parallel_continue('121_runs')
+    distances = np.linspace(5,20,16)
+    eccentricities = np.linspace(0,0.9,10)
+    updates = np.array([{"inner orbit.an_km":d, "inner orbit.en":e} for e in eccentricities for d in distances])
+    M = parallel("Itokawa.toml", updates, 3e10, obj=True,nsave=2,savefile=True,folder="an-e",timer=True,verbose=True)
     #check_progress("121_runs")
     
 """
@@ -35,8 +38,10 @@ plt.gca().view_init(elev=-20, azim=145, roll=180)
 plt.savefig("goodcol.pdf",dpi=300, bbox_inches="tight",pad_inches=0)
 plt.show()'''
 
+#3d
+'''
 M, updates, keys= load_multi_objects("121_runs", load_updates=True, array=True)
-colours = np.array(["r" if if_collide(m) == 0 else "g" for m in M])
+colours = np.array(["g" if if_collide(m) == 1 else "r" for m in M])
 
 fig = plt.figure()
 ax = fig.add_subplot(111, projection='3d')
@@ -48,3 +53,9 @@ ax.set_ylabel(keys[1])
 ax.set_zlabel(keys[2])
 
 plt.show()
+'''
+'''
+#2d
+M, updates, keys= load_multi_objects("121_runs", load_updates=True, array=True)
+'''
+

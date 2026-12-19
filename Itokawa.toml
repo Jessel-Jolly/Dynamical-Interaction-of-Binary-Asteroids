@@ -48,7 +48,7 @@ mean_deg = 170.6539
 ['body 1']
 name = 'Body'
 rho = 1.93
-dims_km = [0.2355, 0.1399, 0.1055]
+dims_km = [0.4709, 0.2798, 0.2110] # r = [0.2355, 0.1399, 0.1055]
 k = 1.0e-9 # guess
 Q = 100 # guess
 angles = 'relative'
@@ -60,7 +60,7 @@ J = [0, 0, 1] # this enforces angles relative to J in z-direction (not omega)
 ['body 2']
 name = 'Head'
 rho = 2.45
-dims_km = [0.09623, 0.1010, 0.07854]
+dims_km = [0.1925, 0.2020, 0.1571] # r = [0.09623, 0.1010, 0.07854]
 k = 1.0e-9 # guess
 Q = 100 # guess
 euler_deg = [0, 0, 0]

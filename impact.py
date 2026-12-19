@@ -1,3 +1,5 @@
+import traceback
+
 import numpy as np
 
 G_CGS = 6.674e-8
@@ -117,7 +119,12 @@ def parameteroutput(m):
             "v_ratio": v_ratio
         }
     except Exception as e:
-        return {"error": str(e)}
+        tb = traceback.extract_tb(e.__traceback__)
+        failed_func = tb[1].name if len(tb) > 1 else tb[-1].name
+        local_frames = [frame for frame in tb if frame.filename == __file__]
+        call_frame = local_frames[0] if local_frames else tb[-1]
+        deepest_local = local_frames[-1] if local_frames else tb[-1]
+        return {"error": repr(e), "type": type(e).__name__, "message": str(e), "called_at_line": call_frame.lineno,"code_line": call_frame.line,"failed_in_func": deepest_local.name,"failed_at_line": deepest_local.lineno,"library_crash": f"{tb[-1].filename}:{tb[-1].lineno}"}
 
 if __name__ == "__main__":
     from parallel import load_multi_objects

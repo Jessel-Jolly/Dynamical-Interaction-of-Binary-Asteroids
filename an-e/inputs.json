@@ -1,0 +1,10 @@
+{
+    "file": "Itokawa.toml",
+    "time": 30000000000.0,
+    "nsave": 2,
+    "obj": true,
+    "parameterfunc": null,
+    "timer": true,
+    "verbose": true,
+    "compact": false
+}
