@@ -7,16 +7,13 @@ from impact import *
 
 
 if __name__ == "__main__":
-    '''
-    distances = np.linspace(5,10,11)
-    eccentricities = np.linspace(0,0.9,19)
-    inclinations = np.linspace(68,88,21)
-    updates = np.array([{"inner orbit.an_km":d, "inner orbit.en":e, "inner orbit.inclination_deg":i} for i in inclinations for e in eccentricities for d in distances])
-    '''
-    distances = np.linspace(5,20,16)
-    eccentricities = np.linspace(0,0.9,10)
-    updates = np.array([{"inner orbit.an_km":d, "inner orbit.en":e} for e in eccentricities for d in distances])
-    M = parallel("Itokawa.toml", updates, 3e10, obj=True,nsave=2,savefile=True,folder="an-e",timer=True,verbose=True)
+    distances = np.linspace(5,25,6)
+    eccentricities = np.linspace(0,0.8,5)
+    inclinations = np.linspace(75,90,4)
+    ascending = np.linspace(0,90,19)
+    periapsis = np.linspace(0,90,19)
+    updates = np.array([{"inner orbit.an_km":d, "inner orbit.en":e, "inner orbit.inclination_deg":i, "inner orbit.ascending_deg": a,"inner orbit.periapsis_deg": p} for e in eccentricities for i in inclinations for d in distances for a in ascending for p in periapsis])
+    M = parallel("Itokawa.toml", updates, 3e10, obj=False,nsave=2,savefile=True,folder="asc-peri",timer=True,verbose=True,compact=True)
     #check_progress("121_runs")
     
 """
@@ -58,4 +55,8 @@ plt.show()
 #2d
 M, updates, keys= load_multi_objects("121_runs", load_updates=True, array=True)
 '''
+M, updates, keys= load_multi_objects("121_runs", load_updates=True, array=True)
+status = np.array([if_collide(m) for m in M])
+status.0 = 0.
 
+fig = plt.figure()

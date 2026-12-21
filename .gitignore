@@ -1,2 +1,5 @@
 *.xz
 *.pkl
+*.json
+*/updates.csv
+*.jsonl

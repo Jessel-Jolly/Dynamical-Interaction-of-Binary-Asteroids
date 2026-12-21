@@ -6,5 +6,5 @@
     "parameterfunc": null,
     "timer": true,
     "verbose": true,
-    "compact": false
+    "compact": true
 }

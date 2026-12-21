@@ -1,0 +1,94 @@
+version = 10300
+
+type = '2+1+1'
+full = true
+
+flags = 'NG ROT ORI TD TF PQM PQQ CD'
+
+data = 'setup'
+
+name = '25143 Itokawa Combined'
+
+comment = '25143 Itokawa Asteroid System Post Collision at 2461200.5 TDB'
+
+time_yr = 0
+
+ref = 'https://ssd.jpl.nasa.gov/horizons/app.html#/'
+
+angles = 'relative'
+
+objects = ['sun', 'earth', 'mars', 'itokawa']
+orbits = ['earth orbit', 'mars orbit', 'itokawa orbit']
+
+# Earth orbit
+['earth orbit']
+name = 'Earth-Sun'
+an_au = 1.000174290716480
+en = 0.01666958555651169
+inclination_deg = 0.003695710295433070
+ascending_deg = 143.602453
+periapsis_deg = 320.797721
+mean_deg = 152.566780
+angles = 'relative'
+
+# Mars orbit
+['mars orbit']
+name = 'Mars-Sun'
+an_au = 1.523601138399890
+en = 0.09342994383054110
+inclination_deg = 1.847489587937125
+ascending_deg = 49.48115697669237
+periapsis_deg = 286.6098443412964
+mean_deg = 39.15918932978258
+angles = 'relative'
+
+# Itokawa Orbit
+['itokawa orbit']
+name = 'Itokawa-Sun'
+an_au = 1.32405
+en = 0.2801776
+inclination_deg = 1.6209
+ascending_deg = 69.0745
+periapsis_deg = 162.8409
+angles = 'relative'
+mean_deg = 170.6539
+
+['sun']
+name = 'Sun'
+euler_deg = [0.0, 7.25, 0.0]
+M_kg = 1.9885e30
+I = 0.070
+S_km = 696342.0
+k = 0.013
+Q = 1.0e5
+P_d = 25.05
+
+['earth']
+name = 'Earth'
+euler_deg = [0.0, 23.439, 0.0]
+M_kg = 5.9722e24
+I = 0.3308
+S_km = 6371.0
+k = 0.30
+Q = 12.0
+P_d = 0.99726968
+
+['mars']
+name = 'Mars'
+euler_deg = [0.0, 25.19, 0.0]
+M_kg = 6.4169e23
+I = 0.366
+S_km = 3389.5
+k = 0.164
+Q = 92.0
+P_d = 1.02595675
+
+['itokawa']
+name = 'Itokawa'
+euler_deg = [0.0, 0.0, 0.0]
+M_kg = 3.51e10
+dims_km = [0.535, 0.294, 0.209]
+S_km = 0.164
+k = 0.01
+Q = 10
+P_h = 12.132
